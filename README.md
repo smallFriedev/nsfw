@@ -1,7 +1,6 @@
 # Networking Solution For (all my) Woes
 
-> *"To the pure, all things are pure, but to those who are corrupted and do not believe, nothing is pure."*
-> 
+> *"To the pure, all things are pure, but to those who are corrupted and do not believe, nothing is pure."*\n
 >   — Titus 1:15
 
 Write to a table on the server, read or listen to it on the client.
