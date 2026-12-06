@@ -49,7 +49,7 @@ Server 2 Client(s)
 
 ```luau
 -- // Server
-nsfw.Public[Player].SomePublicFlag= true -- Syncs to all Clients owned by `Player`.
+nsfw.Public[Player].SomePublicFlag = true -- Syncs to all Clients owned by `Player`.
 nsfw.Private[Player].SomePrivateNumber = 67 -- Syncs to only `Player`.
 ```
 
