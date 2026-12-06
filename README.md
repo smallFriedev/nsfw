@@ -55,7 +55,7 @@ nsfw.Private[Player].SomePrivateNumber = 67 -- Syncs to only `Player`.
 
 ```luau
 -- // Client
-if nsfw.Public.me.WaitFor.SomePublicFlag() then -- `me` an in this Client.
+if nsfw.Public.me.WaitFor.SomePublicFlag() then -- `me` as in this Client.
     print(nsfw.Private.me.SomePrivateNumber)
 end
 ```
