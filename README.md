@@ -24,7 +24,7 @@ export type Private = {
 }
 ```
 
-Server 2 All Client
+Server 2 All Clients
 
 ```luau
 -- // Server
