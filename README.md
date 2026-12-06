@@ -11,16 +11,16 @@ Define types that can exist in `Types.luau`
 
 ```luau
 export type Global = {
-	SomeNumber: number,
+    SomeNumber: number,
 	SomeString: string,
 }
 
 export type Public = {
-	SomePublicFlag: boolean
+    SomePublicFlag: boolean
 }
 
 export type Private = {
-	SomePrivateNumber: number
+    SomePrivateNumber: number
 }
 ```
 
