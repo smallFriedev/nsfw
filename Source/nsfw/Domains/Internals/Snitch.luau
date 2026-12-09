@@ -5,7 +5,7 @@
 -- // Public Functions
 
 const Snitch = {
-	_Internal = {} :: { [string]: { [unknown]: { Threads: { [thread]: boolean? }, Listeners: { [(NewValue: unknown) -> ()]: boolean? } } } }
+	_Internal = {} :: { [string]: { [unknown]: { Threads: { [thread]: boolean? }, Listeners: { [(...unknown) -> ()]: boolean? } } } }
 } -- I don't know what to name this lol.
 
 function Snitch.Setup<DomainType>(Domain: string): DomainType & FinalDomainType<DomainType>
@@ -46,7 +46,7 @@ function Snitch.Setup<DomainType>(Domain: string): DomainType & FinalDomainType<
 	return DomainProxy
 end
 
-function Snitch.Notify(Domain: string, Key: unknown, Value: unknown)
+function Snitch.Notify(Domain: string, Key: unknown, ...)
 	const D = Snitch._Internal[Domain]
 	if D == nil or D[Key] == nil then return end
 
@@ -54,13 +54,13 @@ function Snitch.Notify(Domain: string, Key: unknown, Value: unknown)
 		const pThreads = D[Key].Threads
 		D[Key].Threads = nil :: any
 		for Thread in pThreads do
-			task.spawn(Thread, Value)
+			task.spawn(Thread, ...)
 		end
 	end
 
 	if D[Key].Listeners ~= nil then
 		for Listener in D[Key].Listeners do
-			Listener(Value)
+			Listener(...)
 		end
 	end
 end
@@ -77,11 +77,9 @@ type function WaitForType(DomainType: type)
 	for KeyType, prop in DomainType:properties() do
 		const ValueType = prop.read
 		if ValueType then
-			const WaitFn = types.newfunction({
-				head = {},
-			}, {
-				head = { ValueType },
-			})
+			const WaitFn = if ValueType:is("function")
+				then types.newfunction({ head = {} }, ValueType:parameters())
+				else types.newfunction({ head = {} }, { head = { ValueType } })
 			
 			Result:setreadproperty(KeyType, WaitFn)
 		end
@@ -105,11 +103,9 @@ type function ListenToType(DomainType: type)
 	for KeyType, prop in DomainType:properties() do
 		const ValueType = prop.read
 		if ValueType then
-			const funcType = types.newfunction({
-				head = { ValueType },
-			}, {
-				head = {},
-			})
+			const funcType = if ValueType:is("function")
+				then types.newfunction(ValueType:parameters(), { head = {} })
+				else types.newfunction({ head = { ValueType } }, { head = {} })
 			
 			const ListenerFn = types.newfunction({
 				head = { funcType },

@@ -11,7 +11,9 @@ const Networking = {
 	Queue = {
 		Global = {} :: GlobalLoad,
 		Public = {} :: PublicLoad,
-		Private = {} :: PrivateLoad
+		Private = {} :: PrivateLoad,
+		Events = {} :: EventLoad,
+		UnreliableEvents = {} :: UnreliableEventLoad
 	}
 }
 
@@ -47,7 +49,7 @@ Networking._UnreliableRemoteEvent = BaseRemoteEvent("UnreliableRemoteEvent")
 
 -- // Public Functions
 
-function Networking.ListenTo<DomainName>(Domain: DomainName & keyof<Payload>, func: (DomainLoad: index<Payload, DomainName>) -> ())
+function Networking.ListenTo<DomainName>(Domain: DomainName & keyof<Payload & UnreliablePayload>, func: (DomainLoad: index<Payload & UnreliablePayload, DomainName>) -> ())
 	if Listeners[Domain] == nil then Listeners[Domain] = {} end
 	Listeners[Domain][func :: any] = true
 end
@@ -56,26 +58,46 @@ end
 
 const SchedulerSignal = RunService.Heartbeat:Connect(function()
 	const Payload = {} :: Payload
+	const UnreliablePayload = {} :: UnreliablePayload
 	
 	if RunService:IsServer() then
 		if next(Networking.Queue.Global) then Payload.Global = Networking.Queue.Global end
 		if next(Networking.Queue.Public) then Payload.Public = Networking.Queue.Public end
 		
+		if next(Networking.Queue.Events) then Payload.Events = Networking.Queue.Events end
+		if next(Networking.Queue.UnreliableEvents) then UnreliablePayload.UnreliableEvents = Networking.Queue.UnreliableEvents end
+		
 		if next(Payload :: any) then Networking._RemoteEvent:FireAllClients(Payload) end
+		if next(UnreliablePayload :: any) then Networking._UnreliableRemoteEvent:FireAllClients(UnreliablePayload) end
 		
 		if next(Networking.Queue.Private) then
 			for UserId, PlayerLoad in Networking.Queue.Private do
 				Networking._RemoteEvent:FireClient(Players:GetPlayerByUserId(tonumber(UserId) :: any), { Private = PlayerLoad })
 			end
 		end
+	else
+		if next(Networking.Queue.Events) then Payload.Events = Networking.Queue.Events end
+		if next(Networking.Queue.UnreliableEvents) then UnreliablePayload.UnreliableEvents = Networking.Queue.UnreliableEvents end
+		
+		if next(Payload :: any) then Networking._RemoteEvent:FireServer(Payload) end
+		if next(UnreliablePayload :: any) then Networking._UnreliableRemoteEvent:FireServer(UnreliablePayload) end
 	end
 	
 	table.clear(Networking.Queue.Global)
 	table.clear(Networking.Queue.Public)
 	table.clear(Networking.Queue.Private)
+	table.clear(Networking.Queue.Events)
+	table.clear(Networking.Queue.UnreliableEvents)
 end)
 
 if RunService:IsServer() then
+	Networking._UnreliableRemoteEvent.OnServerEvent:Connect(function(Player, UnreliablePayload: UnreliablePayload)
+		if UnreliablePayload.UnreliableEvents ~= nil and Listeners["UnreliableEvents"] ~= nil then
+			for func in Listeners["UnreliableEvents"] do
+				func(UnreliablePayload.UnreliableEvents)
+			end
+		end
+	end)
 else
 	Networking._RemoteEvent.OnClientEvent:Connect(function(Payload: Payload)
 		if typeof(Payload) ~= "table" then return end
@@ -95,6 +117,18 @@ else
 				func(Payload.Private)
 			end
 		end
+		if Payload.Events ~= nil and Listeners["Events"] ~= nil then
+			for func in Listeners["Events"] do
+				func(Payload.Events)
+			end
+		end
+	end)
+	Networking._UnreliableRemoteEvent.OnClientEvent:Connect(function(UnreliablePayload: UnreliablePayload)
+		if UnreliablePayload.UnreliableEvents ~= nil and Listeners["UnreliableEvents"] ~= nil then
+			for func in Listeners["UnreliableEvents"] do
+				func(UnreliablePayload.UnreliableEvents)
+			end
+		end
 	end)
 end
 
@@ -104,13 +138,20 @@ export type GlobalLoad = { [unknown]: unknown }
 export type PublicLoad = { [string]: { [unknown]: unknown } }
 export type PrivateLoad = { [string]: { [unknown]: unknown } }
 export type PlayerLoad = { [unknown]: unknown }
+export type EventLoad = { { [unknown]: { unknown } } }
+export type UnreliableEventLoad = { { [unknown]: { unknown } } }
 
 type Payload = { 
 	Global: GlobalLoad,
 	Public: PublicLoad,
-	Private: PlayerLoad
+	Private: PlayerLoad,
+	Events: EventLoad,
 }
 
-type DomainLoad = GlobalLoad | PublicLoad | PlayerLoad
+type UnreliablePayload = {
+	UnreliableEvents: UnreliableEventLoad
+}
+
+type DomainLoad = GlobalLoad | PublicLoad | PlayerLoad | EventLoad | UnreliableEventLoad
 
 return Networking
