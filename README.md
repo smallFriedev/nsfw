@@ -100,7 +100,7 @@ end
 - Normal Events aren't received in the Server so 
 - Specific player Events using keyword `Events.To({ Player }).Foo(...)`
 - Pass the Player from Server `ListenTo`.
-- Stop Snitch from Snitching to same boundary event listeners/waiting threads.
+- Stop `Snitch` from Snitching to same boundary event listeners/waiting threads.
 - `.Server` and `.Client` types for `nsfw`.
 - Freeze table stored.
 
