@@ -97,6 +97,7 @@ end
 ## To Do
 
 ### Hopefully (2 * tomorrow) me will fix.
+- Specific player Events using keyword `Events.To({ Player }).Foo(...)`
 - Pass the Player from Server `ListenTo`.
 - `.Server` and `.Client` types for `nsfw`.
 
