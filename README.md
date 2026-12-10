@@ -86,7 +86,7 @@ end)
 ```luau
 -- // Client
 
-p0, p1 = nsfw.Events.WaitFor.SomethingHappened()
+const p0, p1 = nsfw.Events.WaitFor.SomethingHappened()
 
 while task.wait() do
     const MousePosition = ...
