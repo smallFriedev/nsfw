@@ -8,9 +8,12 @@ const RunService = game:GetService("RunService")
 -- // Dependencies
 
 const Internals = script.Parent.Internals
+const Utils = Internals.Utils
 
 const Snitch = require(Internals.Snitch)
 const Networking = require(Internals.Networking)
+
+const DeepFreeze = require(Utils.DeepFreeze)
 
 const Types = require(script.Parent.Parent.Types)
 
@@ -22,20 +25,20 @@ const Public = setmetatable({}, {
 	__index = function(_, Key: unknown)
 		if Key == "me" then
 			if RunService:IsServer() then
-				error("Can not access `me` of Server.")
+				error("Server `me` has nothing.")
 			end
 			
 			const UserId = tostring(assert(Players.LocalPlayer).UserId)
 			return PlayerProxies[UserId]
 		end
 		
-		if typeof(Key) == "Instance" and Key:IsA("Player") then		
+		if typeof(Key) == "Instance" and Key:IsA("Player") then
 			return PlayerProxies[tostring(Key.UserId)]
 		end
 		
-		error("What?")
+		error(`Invalid key: {Key}`)
 	end,
-	__newindex = function() error("Can not write to Public.") end,
+	__newindex = function() error("Ya can't write to Public.") end,
 }) :: {
 	[Player]: typeof(Snitch.Setup<<Types.Public>>(nil :: any)),
 	me: typeof(Snitch.Setup<<Types.Public>>(nil :: any))
@@ -50,13 +53,18 @@ const function NewPlayerProxy(UserId: string)
 		__index = _Public[UserId],
 		__newindex = function(_, Key: unknown, Value: unknown)
 			if RunService:IsClient() then
-				error("I don't trust you!")
+				error(`I don't trust you (the Client) to write to Public[{Players.LocalPlayer}]!`)
 			end
 			
 			_Public[UserId][Key] = Value
-			Snitch.Notify(`Public_{UserId}`, Key, Value)
+			
 			if Networking.Queue.Public[UserId] == nil then Networking.Queue.Public[UserId] = {} end
 			Networking.Queue.Public[UserId][Key] = Value
+			
+			if typeof(Value) ~= "table" then return end
+			DeepFreeze(Value)
+			
+			Snitch.Notify(`Public_{UserId}`, Key, Value)
 		end,
 	})
 end

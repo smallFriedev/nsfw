@@ -18,7 +18,6 @@ const UnreliableEvents = setmetatable({
 }, {
 	__index = function(self, Key: unknown)
 		const func = function(...)
-			Snitch.Notify("UnreliableEvents", Key, ...)
 			table.insert(Networking.Queue.UnreliableEvents, { [Key] = { ... } })
 		end
 		rawset(self, Key, func)
@@ -29,8 +28,14 @@ const UnreliableEvents = setmetatable({
 -- // Listeners
 
 Networking.ListenTo<<"UnreliableEvents">>("UnreliableEvents", function(EventLoad)
-	for _, Event in EventLoad do
-		for Key, Args in Event do
+	if typeof(EventLoad) ~= "table" then return end
+	
+	for _, Events in EventLoad do
+		if typeof(Events) ~= "table" then continue end
+		
+		for Key, Args in Events do
+			if typeof(Args) ~= "table" then continue end
+			
 			Snitch.Notify("UnreliableEvents", Key, table.unpack(Args))
 		end
 	end

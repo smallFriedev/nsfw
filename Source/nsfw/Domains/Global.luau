@@ -8,9 +8,12 @@ const Players = game:GetService("Players")
 -- // Dependencies
 
 const Internals = script.Parent.Internals
+const Utils = Internals.Utils
 
 const Snitch = require(Internals.Snitch)
 const Networking = require(Internals.Networking)
+
+const DeepFreeze = require(Utils.DeepFreeze)
 
 const Types = require(script.Parent.Parent.Types)
 
@@ -21,11 +24,16 @@ const Global = setmetatable(Snitch.Setup<<Types.Global>>("Global"), {
 	__index = _Global,
 	__newindex = function(_, Key: unknown, Value: unknown)
 		if RunService:IsClient() then 
-			error("I don't trust you!") 
+			error("I don't trust you (the Client) to write to Global!")
 		end
 		
 		_Global[Key] = Value
+		
 		Networking.Queue.Global[Key] = Value
+		
+		if typeof(Value) ~= "table" then return end
+		DeepFreeze(Value)
+		
 		Snitch.Notify("Global", Key, Value)
 	end,
 })

@@ -96,13 +96,9 @@ end
 
 ## To Do
 
-### Hopefully tomorrow me will fix that.
-- Normal Events aren't received in the Server so 
-- Specific player Events using keyword `Events.To({ Player }).Foo(...)`
+### Hopefully (2 * tomorrow) me will fix.
 - Pass the Player from Server `ListenTo`.
-- Stop `Snitch` from Snitching to same boundary event listeners/waiting threads.
 - `.Server` and `.Client` types for `nsfw`.
-- Freeze table stored.
 
 ## Soon
 - `iter` support.

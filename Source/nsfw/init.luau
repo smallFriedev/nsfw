@@ -27,6 +27,10 @@
 -- nsfw | v8 | smallFrie
 -- Networking Solution For (all my) Woes
 
+-- // Services
+
+const RunService = game:GetService"RunService"
+
 -- // Setup
 
 const Domains = script.Domains
@@ -38,6 +42,6 @@ const nsfw = {
 	Public = require(Domains.Public),
 	Private = require(Domains.Private),
 	Events = require(Domains.Events)
-}--; print(`[nsfw] {if game:GetService("RunService"):IsServer() then "Server" else "Client"} · {string.format("%.2fms", (os.clock() - t0) * 1000)}`)
+}
 
 return nsfw

@@ -21,8 +21,7 @@ const Events = setmetatable({
 }, {
 	__index = function(self, Key)
 		const func = function(...)
-			Snitch.Notify("Events", Key, ...)
-			table.insert(Networking.Queue.Events, { [Key] = { ... } })
+			table.insert(Networking.Queue.Events, { [Key] = {...} })
 		end
 		rawset(self, Key, func)
 		return func
@@ -32,8 +31,14 @@ const Events = setmetatable({
 -- // Listener
 
 Networking.ListenTo<<"Events">>("Events", function(EventLoad)
-	for _, Event in EventLoad do
-		for Key, Args in Event do
+	if typeof(EventLoad) ~= "table" then return end
+	
+	for _, Events in EventLoad do
+		if typeof(Events) ~= "table" then continue end
+		
+		for Key, Args in Events do
+			if typeof(Args) ~= "table" then continue end
+			
 			Snitch.Notify("Events", Key, table.unpack(Args))
 		end
 	end
