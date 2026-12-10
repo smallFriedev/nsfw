@@ -27,12 +27,6 @@
 -- nsfw | v8 | smallFrie
 -- Networking Solution For (all my) Woes
 
--- // Services
-
-const RunService = game:GetService"RunService"
-
--- // Setup
-
 const Domains = script.Domains
 
 -- // Public API

@@ -1,7 +1,5 @@
 --!strict
 
--- // Dependencies
-
 -- // Public Functions
 
 const Snitch = {
