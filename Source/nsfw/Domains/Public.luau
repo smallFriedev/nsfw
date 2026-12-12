@@ -61,8 +61,9 @@ const function NewPlayerProxy(UserId: string)
 			if Networking.Queue.Public[UserId] == nil then Networking.Queue.Public[UserId] = {} end
 			Networking.Queue.Public[UserId][Key] = Value
 			
-			if typeof(Value) ~= "table" then return end
-			DeepFreeze(Value)
+			if typeof(Value) == "table" then 
+				DeepFreeze(Value) 
+			end
 			
 			Snitch.Notify(`Public_{UserId}`, Key, Value)
 		end,

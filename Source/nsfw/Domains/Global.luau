@@ -31,8 +31,9 @@ const Global = setmetatable(Snitch.Setup<<Types.Global>>("Global"), {
 		
 		Networking.Queue.Global[Key] = Value
 		
-		if typeof(Value) ~= "table" then return end
-		DeepFreeze(Value)
+		if typeof(Value) == "table" then
+			DeepFreeze(Value)
+		end
 		
 		Snitch.Notify("Global", Key, Value)
 	end,
