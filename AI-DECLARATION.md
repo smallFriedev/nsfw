@@ -18,7 +18,6 @@ components:
   Source/nsfw/Domains/Internals/Networking.luau: assist
   Source/nsfw/Domains/Internals/Snitch.luau: pair
   Source/nsfw/Domains/Internals/Utils/DeepFreeze.luau: assist
-  README.md: assist
 ---
 
 This format is based on [AI-DECLARATION.md](https://ai-declaration.md/en/0.1.2/).
